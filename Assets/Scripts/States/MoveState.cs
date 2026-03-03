@@ -19,14 +19,14 @@ public class MoveState : IState
         Vector3 moveDir = new Vector3(player.moveInput.x, 0f, player.moveInput.y).normalized;
         player.lastMoveDirection = moveDir;
         float targetSpeed = moveDir.magnitude > 0.1f ? 1f : 0f;
-        //float speed = moveDir.magnitude;
+        float speed = moveDir.magnitude;
         
         if (moveDir.magnitude > 0.1f)
         {
             player.lastMoveDirection = moveDir;
             player.controller.Move(moveDir * player.Stats.moveSpeed * Time.deltaTime);
             //player.animator.SetFloat("Speed", 1f);
-            player.animator.SetFloat("Speed", targetSpeed);
+            player.animator.SetFloat("Speed", speed);
             // ROTACIÓN HACIA DIRECCIÓN DE MOVIMIENTO
             Quaternion targetRot = Quaternion.LookRotation(moveDir);
             player.transform.rotation = Quaternion.Slerp(
