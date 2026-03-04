@@ -38,6 +38,21 @@ public class PlayerController : MonoBehaviour
         return transform.forward;
     }
 
+    //Direccion que da el mouse para hacer el ataque
+    public Vector3 GetMoveInputDirection()
+    {
+        Vector3 inputDir = new Vector3(moveInput.x, 0f, moveInput.y);
+
+        if (inputDir.sqrMagnitude > 0.01f)
+        {
+            return inputDir.normalized;
+        }
+        if (lookInput.sqrMagnitude > 0.01f)
+            return lookInput;
+
+        return transform.forward;
+    }
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();

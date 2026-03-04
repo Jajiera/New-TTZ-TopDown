@@ -35,7 +35,7 @@ public class MoveState : IState
                 player.Stats.rotationSpeed * Time.deltaTime
             );
         }
-        else
+        else if (moveDir.magnitude < 0.1f)
         {
             player.animator.SetFloat("Speed", 0f);
         }
