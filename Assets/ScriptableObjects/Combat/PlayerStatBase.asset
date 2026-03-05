@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: PlayerStatBase
   m_EditorClassIdentifier: Assembly-CSharp::SO_CharacterStats
   maxLife: 56
-  moveSpeed: 4.28
+  moveSpeed: 4
   dashSpeed: 0.2
   dashDuration: 0.42
   rotationSpeed: 5.63
+  acceleration: 14.3
+  deceleration: 19.4
   basicCombo:
   - {fileID: 11400000, guid: 7ba6c40c10789c349a85402c02026dba, type: 2}
   - {fileID: 11400000, guid: b2c04ebd85385694e84ccf61eb1df261, type: 2}

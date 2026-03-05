@@ -17,14 +17,14 @@ public class AttackState : IState
         currentAttack = player.Stats.basicCombo[player.comboIndex];
         attackDirection = player.GetActionDirection();
         player.transform.rotation = Quaternion.LookRotation(attackDirection);
-
+        player.animator.SetFloat("Speed", 0f);
         player.animator.SetTrigger(currentAttack.animationTriggerName);
 
         timer = 0;
         player.lastAttackTime = Time.time;
         // 2. Incrementar índice cíclicamente [21]
         player.comboIndex = (player.comboIndex + 1) % player.Stats.basicCombo.Length;
-        Debug.Log("Nueva dirección: " + currentAttack);
+        Debug.Log("Nueva dirección: " + player);
     }
 
     public void Execute()
@@ -49,7 +49,7 @@ public class AttackState : IState
         }
 
         // Regla de encadenamiento (Combo)
-        if (nextInput == "Attack"  && timer > currentAttack.attackDuration * 0.7f) // Permite encadenar pasada la mitad
+        if (nextInput == "Attack" && timer > currentAttack.attackDuration * 0.7f) // Permite encadenar pasada la mitad
         {
             player.Buffer.ConsumeInput(); // Leer el búfer de entradas [10]
             player.lastAttackTime = Time.time; // Guardar tiempo para la ventana de combo [22]
@@ -61,7 +61,7 @@ public class AttackState : IState
         // Fin natural
         if (timer >= currentAttack.attackDuration)
         {
-            player.ChangeState(new MoveState(player));
+            player.ChangeState(new IdleState(player));
         }
     }
 

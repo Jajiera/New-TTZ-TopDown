@@ -18,6 +18,7 @@ public class PlayerController : MonoBehaviour
     [HideInInspector] public float lastAttackTime = 0f;
     [HideInInspector] public Vector3 actionDirection;
     [HideInInspector] public Vector3 lastMoveDirection = Vector3.forward;
+    [HideInInspector] public Vector3 currentVelocity;
 
     // Sistemas internos
     public InputBuffer Buffer { get; private set; }

@@ -9,6 +9,8 @@ public class SO_CharacterStats : ScriptableObject
     public float dashSpeed;
     public float dashDuration;
     public float rotationSpeed;
+    public float acceleration = 12f;
+    public float deceleration = 18f;
     public SO_Attack[] basicCombo; // Arreglo con los 4 golpes del combo [15]
     public SO_Ability[] specialAbilities; // 4 Habilidades
 }
