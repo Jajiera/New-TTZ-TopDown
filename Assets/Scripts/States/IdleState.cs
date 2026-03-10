@@ -1,8 +1,8 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class IdleState : IState
 {
-    private PlayerController player;
+    private readonly PlayerController player;
 
     public IdleState(PlayerController player)
     {
@@ -17,22 +17,57 @@ public class IdleState : IState
 
     public void Execute()
     {
-
-        string nextInput = player.Buffer.ConsumeInput();
-        Vector3 moveDir = player.GetMoveInputDirection();
-        
-        // Transición a movimiento
+        // Transicion a movimiento
         if (player.moveInput.magnitude > 0.1f)
         {
-            Debug.Log("memuevo");
             player.ChangeState(new MoveState(player));
             return;
         }
-        else if (nextInput == "Attack") player.ChangeState(new AttackState(player));
-        else if (nextInput == "Ability1") player.ChangeState(new AbilityState(player, 0));
-        else if (nextInput == "Ability2") player.ChangeState(new AbilityState(player, 1));
-        else if (nextInput == "Dodge") player.ChangeState(new DashState(player)); 
 
+        string nextInput = player.Buffer.PeekInput();
+        if (nextInput == null) return;
+
+        if (nextInput == "Attack")
+        {
+            player.Buffer.ConsumeInput();
+            player.ChangeState(new AttackState(player));
+            return;
+        }
+
+        if (nextInput == "Ability1" && player.CanUseAbilitySlot(AbilitySlot.Ability1))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability1);
+            return;
+        }
+
+        if (nextInput == "Ability2" && player.CanUseAbilitySlot(AbilitySlot.Ability2))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability2);
+            return;
+        }
+
+        if (nextInput == "Ability3" && player.CanUseAbilitySlot(AbilitySlot.Ability3))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability3);
+            return;
+        }
+
+        if (nextInput == "Ultimate" && player.CanUseAbilitySlot(AbilitySlot.Ultimate))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ultimate);
+            return;
+        }
+
+        if (nextInput == "Dodge")
+        {
+            player.Buffer.ConsumeInput();
+            player.ChangeState(new DashState(player));
+            return;
+        }
     }
 
     public void Exit() { }

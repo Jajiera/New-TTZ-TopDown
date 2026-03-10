@@ -1,8 +1,8 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class AttackState : IState
 {
-    private PlayerController player;
+    private readonly PlayerController player;
     private SO_Attack currentAttack;
     private float timer;
     private Vector3 attackDirection;
@@ -11,9 +11,7 @@ public class AttackState : IState
 
     public void Enter()
     {
-
-        //player.controller.Move(attackDirection * currentAttack.forwardMovement * Time.deltaTime);
-        // 1. Obtener ataque del SO (Dependiendo del índice del combo) [20]
+        // 1. Obtener ataque del SO (Dependiendo del indice del combo)
         currentAttack = player.Stats.basicCombo[player.comboIndex];
         attackDirection = player.GetActionDirection();
         player.transform.rotation = Quaternion.LookRotation(attackDirection);
@@ -22,9 +20,9 @@ public class AttackState : IState
 
         timer = 0;
         player.lastAttackTime = Time.time;
-        // 2. Incrementar índice cíclicamente [21]
+
+        // 2. Incrementar indice ciclicamente
         player.comboIndex = (player.comboIndex + 1) % player.Stats.basicCombo.Length;
-        Debug.Log("Nueva dirección: " + player);
     }
 
     public void Execute()
@@ -32,29 +30,47 @@ public class AttackState : IState
         timer += Time.deltaTime;
         string nextInput = player.Buffer.PeekInput();
 
-
-
-        // Regla de cancelación: Dash o Habilidad en cualquier momento
+        // Cancel: Dash
         if (currentAttack.isCancelableByDash && nextInput == "Dodge")
         {
-            player.Buffer.ConsumeInput(); // Leer el búfer de entradas [10]                                         
+            player.Buffer.ConsumeInput();
             player.ChangeState(new DashState(player));
             return;
         }
-        if (nextInput == "Ability1" || nextInput == "Ability2")
+
+        // Cancel: Abilities (if ready)
+        if (nextInput == "Ability1" && player.CanUseAbilitySlot(AbilitySlot.Ability1))
         {
-            player.Buffer.ConsumeInput(); // Leer el búfer de entradas [10]
-            player.ChangeState(new AbilityState(player, 0));
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability1);
+            return;
+        }
+        if (nextInput == "Ability2" && player.CanUseAbilitySlot(AbilitySlot.Ability2))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability2);
+            return;
+        }
+        if (nextInput == "Ability3" && player.CanUseAbilitySlot(AbilitySlot.Ability3))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability3);
+            return;
+        }
+        if (nextInput == "Ultimate" && player.CanUseAbilitySlot(AbilitySlot.Ultimate))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ultimate);
             return;
         }
 
-        // Regla de encadenamiento (Combo)
-        if (nextInput == "Attack" && timer > currentAttack.attackDuration * 0.7f) // Permite encadenar pasada la mitad
+        // Encadenamiento (Combo basico)
+        if (nextInput == "Attack" && timer > currentAttack.attackDuration * 0.7f)
         {
-            player.Buffer.ConsumeInput(); // Leer el búfer de entradas [10]
-            player.lastAttackTime = Time.time; // Guardar tiempo para la ventana de combo [22]
-            player.actionDirection = player.GetActionDirection();//cambia la direccion del mouse
-            player.ChangeState(new AttackState(player)); // Re-entrar al estado [19]
+            player.Buffer.ConsumeInput();
+            player.lastAttackTime = Time.time;
+            player.actionDirection = player.GetActionDirection();
+            player.ChangeState(new AttackState(player));
             return;
         }
 

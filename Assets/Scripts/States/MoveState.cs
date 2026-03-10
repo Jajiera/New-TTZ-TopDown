@@ -1,8 +1,8 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class MoveState : IState
 {
-    private PlayerController player;
+    private readonly PlayerController player;
 
     public MoveState(PlayerController player)
     {
@@ -14,30 +14,28 @@ public class MoveState : IState
         player.animator.SetFloat("Speed", 4f);
         player.comboIndex = 0;
     }
+
     public void Execute()
     {
-        // 1. MOVIMIENTO
+        // 1. Movimiento
         Vector3 moveDir = new Vector3(player.moveInput.x, 0f, player.moveInput.y).normalized;
         Vector3 targetVelocity = moveDir * player.Stats.moveSpeed;
-        float targetSpeed = moveDir.magnitude > 0.1f ? 1f : 0f;
-        string nextInput = player.Buffer.ConsumeInput();
 
         float accelRate = (moveDir.sqrMagnitude > 0.01f)
-       ? player.Stats.acceleration
-       : player.Stats.deceleration;
+            ? player.Stats.acceleration
+            : player.Stats.deceleration;
 
-        // Interpolar velocidad
         player.currentVelocity = Vector3.MoveTowards(
             player.currentVelocity,
             targetVelocity,
             accelRate * Time.deltaTime
         );
 
-         player.controller.Move(player.currentVelocity * Time.deltaTime);
-         float normalizedSpeed = player.currentVelocity.magnitude / player.Stats.moveSpeed;
-         player.animator.SetFloat("Speed", normalizedSpeed);
+        player.controller.Move(player.currentVelocity * Time.deltaTime);
+        float normalizedSpeed = player.currentVelocity.magnitude / player.Stats.moveSpeed;
+        player.animator.SetFloat("Speed", normalizedSpeed);
 
-        // ROTACIÓN HACIA DIRECCIÓN DE MOVIMIENTO
+        // 2. Rotacion hacia direccion de movimiento
         if (moveDir.magnitude > 0.1f)
         {
             player.lastMoveDirection = moveDir;
@@ -48,20 +46,59 @@ public class MoveState : IState
                 player.Stats.rotationSpeed * Time.deltaTime
             );
         }
+
         if (moveDir.sqrMagnitude < 0.01f && player.currentVelocity.sqrMagnitude < 0.01f)
         {
             player.ChangeState(new IdleState(player));
             return;
         }
 
-        // 3. TRANSICIONES
+        // 3. Transiciones (usar Peek + Consume solo si vamos a transicionar)
+        string nextInput = player.Buffer.PeekInput();
+        if (nextInput == null) return;
 
-        if (nextInput == "Attack") player.ChangeState(new AttackState(player));
-        else if (nextInput == "Ability1") player.ChangeState(new AbilityState(player, 0));
-        else if (nextInput == "Ability2") player.ChangeState(new AbilityState(player, 1));
-        else if (nextInput == "Dodge") player.ChangeState(new DashState(player));
+        if (nextInput == "Attack")
+        {
+            player.Buffer.ConsumeInput();
+            player.ChangeState(new AttackState(player));
+            return;
+        }
+
+        if (nextInput == "Ability1" && player.CanUseAbilitySlot(AbilitySlot.Ability1))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability1);
+            return;
+        }
+
+        if (nextInput == "Ability2" && player.CanUseAbilitySlot(AbilitySlot.Ability2))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability2);
+            return;
+        }
+
+        if (nextInput == "Ability3" && player.CanUseAbilitySlot(AbilitySlot.Ability3))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ability3);
+            return;
+        }
+
+        if (nextInput == "Ultimate" && player.CanUseAbilitySlot(AbilitySlot.Ultimate))
+        {
+            player.Buffer.ConsumeInput();
+            player.TryStartAbilitySlot(AbilitySlot.Ultimate);
+            return;
+        }
+
+        if (nextInput == "Dodge")
+        {
+            player.Buffer.ConsumeInput();
+            player.ChangeState(new DashState(player));
+            return;
+        }
     }
 
-    public void Exit() {
-    }
+    public void Exit() { }
 }
